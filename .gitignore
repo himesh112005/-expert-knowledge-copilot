@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+env/
+*.db
+mlruns/
+
+# Node
+node_modules/
+.next/
+out/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes (local only)
+postgres_data/
+redis_data/
+chroma_data/
+upload_data/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+
+# Gemini agent artifacts
+.gemini/

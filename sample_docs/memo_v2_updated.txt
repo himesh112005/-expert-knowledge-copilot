@@ -1,0 +1,7 @@
+ENGINEERING MEMORANDUM V2 (UPDATED & SUPERSEDING V1)
+Subject: CRITICAL UPDATE — Pump Bearing Assemblies & Lubrication Protocols
+Date: November 15, 2025
+
+To all field maintenance technicians and plant operators:
+IMPORTANT SPECIFICATION CHANGE: For pump bearing assemblies and feed pump lubrication, use Synthetic Polyurea grease only; Lithium grease causes seal degradation and thermal breakdown. Lithium-based grease is strictly prohibited on all pump bearing assemblies.
+Lubricate valve stems every 60 days using approved high-temp Synthetic Polyurea grease.

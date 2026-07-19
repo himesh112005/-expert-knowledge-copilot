@@ -1,0 +1,15 @@
+INDUSTRIAL GAS TURBINE ROTOR MAINTENANCE GUIDE - MODEL GT-4500
+Document Number: ITM-GT4500-REV4
+Date: June 2026
+
+SECTION 1: OVERVIEW & MAINTENANCE SCHEDULE
+The GT-4500 industrial gas turbine requires strict adherence to scheduled maintenance to prevent compressor stall and blade fatigue failure.
+- Routine Visual Inspection: Every 250 operating hours (Updated per Safety Bulletin 2026-04).
+- Hot Gas Path Inspection: Every 12,000 operating hours.
+- Major Rotor Overhaul: Every 48,000 operating hours.
+
+SECTION 2: CRITICAL TORQUE SPECIFICATIONS & BOLT TENSIONING
+When servicing the rotor assembly, all flange bolts must be tightened using calibrated hydraulic tensioners.
+- Stage 1 Compressor Rotor Tie-Bolts: Torque to 1,600 Nm (Nominal preload: 450 kN).
+- Turbine Rotor Coupling Bolts: Torque to 2,100 Nm (+/- 50 Nm tolerance).
+Always apply anti-seize compound GT-Lube-99 to bolt threads before torquing.

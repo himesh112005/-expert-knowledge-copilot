@@ -1,0 +1,85 @@
+services:
+  # ── FastAPI Backend Web Service ──────────────────────────────────────────
+  - type: web
+    name: ek-backend
+    env: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ek-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: pserv
+          name: ek-redis
+          property: connectionString
+      - key: CHROMA_HOST
+        value: ek-chromadb
+      - key: CHROMA_PORT
+        value: "8000"
+      - key: FRONTEND_ORIGIN
+        value: https://ek-copilot-frontend.vercel.app
+      - key: GROQ_API_KEY
+        sync: false
+
+  # ── Celery Background Worker Service ─────────────────────────────────────
+  - type: worker
+    name: ek-celery-worker
+    env: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    dockerCommand: celery -A app.core.celery_app worker --loglevel=info --concurrency=2
+    plan: free
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ek-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: pserv
+          name: ek-redis
+          property: connectionString
+      - key: CHROMA_HOST
+        value: ek-chromadb
+      - key: CHROMA_PORT
+        value: "8000"
+      - key: GROQ_API_KEY
+        sync: false
+
+  # ── ChromaDB Vector Store Service ────────────────────────────────────────
+  - type: pserv
+    name: ek-chromadb
+    env: docker
+    dockerContext: .
+    dockerCommand: chromadb run --host 0.0.0.0 --port 8000
+    plan: free
+    disk:
+      name: chroma-storage
+      mountPath: /chroma/chroma
+      sizeGB: 1
+    envVars:
+      - key: ANONYMIZED_TELEMETRY
+        value: "false"
+
+  # ── Redis Cache & Celery Broker ──────────────────────────────────────────
+  - type: pserv
+    name: ek-redis
+    env: image
+    image:
+      url: redis:7-alpine
+    plan: free
+    ports:
+      - port: 6379
+
+databases:
+  # ── Managed PostgreSQL Database ──────────────────────────────────────────
+  - name: ek-postgres
+    plan: free
+    databaseName: ekdb
+    user: ekuser

@@ -1,0 +1,21 @@
+[
+  {
+    "category": "specs",
+    "required_steps": [
+      "Lockout/tagout verification before inspection",
+      "PPE requirement confirmation",
+      "Post-maintenance vibration test logged",
+      "O-ring lubrication check",
+      "Shaft alignment measurement",
+      "Torque spec verification"
+    ]
+  },
+  {
+    "category": "general",
+    "required_steps": [
+      "Lockout/tagout verification before inspection",
+      "PPE requirement confirmation",
+      "Post-maintenance vibration test logged"
+    ]
+  }
+]

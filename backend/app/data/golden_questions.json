@@ -1,0 +1,50 @@
+[
+  {
+    "id": "q1_lookup_interval",
+    "intent": "lookup",
+    "question": "What is the routine visual inspection interval for the GT-4500 turbine?",
+    "ground_truth": "The routine visual inspection interval for the GT-4500 turbine is 500 operating hours."
+  },
+  {
+    "id": "q2_lookup_lubricant",
+    "intent": "lookup",
+    "question": "What lubricant grade should be used for GT-4500 bearings?",
+    "ground_truth": "ISO VG 46 synthetic turbine oil is recommended for GT-4500 bearing lubrication."
+  },
+  {
+    "id": "q3_lookup_vibration",
+    "intent": "lookup",
+    "question": "What is the maximum allowable vibration limit for the compressor stage?",
+    "ground_truth": "The maximum allowable vibration amplitude is 4.5 mm/s RMS."
+  },
+  {
+    "id": "q4_rca_overheating",
+    "intent": "rca",
+    "question": "Why did the GT-4500 turbine experience abnormal bearing temperature spikes during full load operation?",
+    "ground_truth": "Abnormal bearing temperature spikes are likely caused by insufficient lubrication film thickness, degraded ISO VG 46 oil, or seal degradation."
+  },
+  {
+    "id": "q5_rca_vibration",
+    "intent": "rca",
+    "question": "What causes high vibration alarms after rotor reassembly on the GT-4500?",
+    "ground_truth": "Improper shaft alignment measurement or uneven flange bolt torque can cause high post-assembly vibration."
+  },
+  {
+    "id": "q6_compliance_loto",
+    "intent": "compliance",
+    "question": "What safety verification is required before starting maintenance inspection on the GT-4500?",
+    "ground_truth": "Lockout/tagout (LOTO) verification before inspection and PPE requirement confirmation are mandatory required steps."
+  },
+  {
+    "id": "q7_compliance_vibration_log",
+    "intent": "compliance",
+    "question": "Is post-maintenance vibration testing required to be logged after turbine repairs?",
+    "ground_truth": "Yes, logging a post-maintenance vibration test is a required compliance step."
+  },
+  {
+    "id": "q8_lookup_torque",
+    "intent": "lookup",
+    "question": "What is the recommended torque for flange assembly bolts?",
+    "ground_truth": "Flange bolts should be torqued to 125 Nm in a crisscross pattern."
+  }
+]

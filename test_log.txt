@@ -1,0 +1,29 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\user\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\user\Downloads\industrial knowledge projet\backend
+configfile: pyproject.toml
+plugins: anyio-4.8.0, langsmith-0.9.0, asyncio-1.4.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 10 items
+
+backend\tests\test_guardrail.py::test_guardrail_flags_unsupported_claim_and_reduces_confidence PASSED
+backend\tests\test_guardrail.py::test_guardrail_partially_supported_drops_confidence_without_banner PASSED
+backend\tests\test_guardrail.py::test_guardrail_all_supported_leaves_confidence_unchanged PASSED
+backend\tests\test_guardrail.py::test_guardrail_passthrough_when_no_chunks PASSED
+backend\tests\test_guardrail.py::test_guardrail_handles_invalid_groq_json_gracefully PASSED
+backend\tests\test_rca.py::test_rca_response_contains_all_four_section_headers PASSED
+backend\tests\test_rca.py::test_rca_propagates_sources_and_confidence PASSED
+backend\tests\test_rca.py::test_rca_keyword_extractor_prefers_equipment_ids PASSED
+backend\tests\test_rca.py::test_rca_keyword_extractor_fallback_to_long_word PASSED
+backend\tests\test_rca.py::test_rca_groq_failure_produces_graceful_fallback PASSED
+
+============================== warnings summary ===============================
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+<frozen importlib._bootstrap>:488
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 10 passed, 2 warnings in 0.12s ========================

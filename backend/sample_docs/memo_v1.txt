@@ -1,0 +1,7 @@
+ENGINEERING MEMORANDUM V1
+Subject: Pump Bearing Assemblies & Lubrication Protocols
+Date: January 10, 2025
+
+To all field maintenance technicians:
+For pump bearing assemblies and feed pump lubrication maintenance, use Lithium-based grease every 30 days.
+Ensure proper lubrication intervals on valve stems and pump seals.
