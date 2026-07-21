@@ -11,7 +11,9 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
-def generate_report_pdf(title: str, summary_text: str, metrics: dict[str, Any], created_at: datetime) -> bytes:
+def generate_report_pdf(
+    title: str, summary_text: str, metrics: dict[str, Any], created_at: datetime
+) -> bytes:
     """
     Synthesize and render the report summary and operational metrics into a clean,
     well-styled PDF document (`%PDF-1...`).
@@ -93,14 +95,21 @@ def generate_report_pdf(title: str, summary_text: str, metrics: dict[str, Any], 
 
     # Title & Timestamp
     story.append(Paragraph(title, title_style))
-    created_str = created_at.strftime("%Y-%m-%d %H:%M:%S UTC") if hasattr(created_at, "strftime") else str(created_at)
+    created_str = (
+        created_at.strftime("%Y-%m-%d %H:%M:%S UTC")
+        if hasattr(created_at, "strftime")
+        else str(created_at)
+    )
     story.append(Paragraph(f"Generated At: {created_str}", subtitle_style))
 
     # Key Operational Metrics Section
     story.append(Paragraph("Key Operational Metrics", h2_style))
 
     metrics_data = [
-        [Paragraph("Metric Description", table_header_style), Paragraph("Value", table_header_style)],
+        [
+            Paragraph("Metric Description", table_header_style),
+            Paragraph("Value", table_header_style),
+        ],
         [
             Paragraph("Total Copilot Queries Processed", table_text_style),
             Paragraph(str(metrics.get("total_queries", 0)), table_text_style),
@@ -129,17 +138,24 @@ def generate_report_pdf(title: str, summary_text: str, metrics: dict[str, Any], 
 
     t = Table(metrics_data, colWidths=[330, 174])
     t.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (1, 0), colors.HexColor("#1E3A8A")),
-            ("ALIGN", (0, 0), (-1, -1), "LEFT"),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-            ("TOPPADDING", (0, 0), (-1, 0), 6),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#F8FAFC"), colors.HexColor("#F1F5F9")]),
-            ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("BOTTOMPADDING", (0, 1), (-1, -1), 5),
-            ("TOPPADDING", (0, 1), (-1, -1), 5),
-        ])
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (1, 0), colors.HexColor("#1E3A8A")),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                (
+                    "ROWBACKGROUNDS",
+                    (0, 1),
+                    (-1, -1),
+                    [colors.HexColor("#F8FAFC"), colors.HexColor("#F1F5F9")],
+                ),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#CBD5E1")),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("BOTTOMPADDING", (0, 1), (-1, -1), 5),
+                ("TOPPADDING", (0, 1), (-1, -1), 5),
+            ]
+        )
     )
     story.append(t)
     story.append(Spacer(1, 14))

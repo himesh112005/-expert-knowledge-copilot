@@ -160,7 +160,11 @@ async def test_guardrail_all_supported_leaves_confidence_unchanged():
     initial_confidence = 92.0
     mock_groq = _make_groq_mock(
         [
-            {"sentence": SUPPORTED_SENTENCE, "verdict": "SUPPORTED", "reason": "Directly stated"},
+            {
+                "sentence": SUPPORTED_SENTENCE,
+                "verdict": "SUPPORTED",
+                "reason": "Directly stated",
+            },
         ]
     )
 

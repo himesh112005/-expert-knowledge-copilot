@@ -13,7 +13,10 @@ class Feedback(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     chat_log_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("chat_logs.id", ondelete="CASCADE"), nullable=False, unique=True
+        Integer,
+        ForeignKey("chat_logs.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
     )
     thumbs_up_down: Mapped[bool | None] = mapped_column(
         Boolean, nullable=True, comment="True = thumbs up, False = thumbs down"

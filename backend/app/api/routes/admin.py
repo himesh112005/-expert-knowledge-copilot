@@ -53,7 +53,14 @@ async def update_user_role(
     _: User = Depends(require_admin),
 ):
     """Update a user's role (admin-only)."""
-    if payload.role not in ("admin", "plant_manager", "safety_officer", "technician", "engineer", "viewer"):
+    if payload.role not in (
+        "admin",
+        "plant_manager",
+        "safety_officer",
+        "technician",
+        "engineer",
+        "viewer",
+    ):
         raise HTTPException(status_code=400, detail="Invalid role")
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
@@ -63,7 +70,6 @@ async def update_user_role(
     await db.commit()
     await db.refresh(user)
     return user
-
 
 
 @router.get("/documents", response_model=list[DocumentResponse])
@@ -149,12 +155,19 @@ async def reprocess_document(
         raise HTTPException(status_code=404, detail="Document not found")
 
     import os
+
     if not doc.file_path or not os.path.exists(doc.file_path):
-        raise HTTPException(status_code=400, detail="Document file not found on disk cannot reprocess")
+        raise HTTPException(
+            status_code=400, detail="Document file not found on disk cannot reprocess"
+        )
 
     # 1. Delete old embeddings across all collections and invalidate BM25
     try:
-        from app.agents.ingest_agent import _collection_name, get_chroma_client, run_ingest
+        from app.agents.ingest_agent import (
+            _collection_name,
+            get_chroma_client,
+            run_ingest,
+        )
         from app.agents.query_agent import invalidate_bm25_cache
 
         client = get_chroma_client()
@@ -173,7 +186,12 @@ async def reprocess_document(
             invalidate_bm25_cache(_collection_name(doc.category))
     except Exception as exc:
         import logging
-        logging.getLogger(__name__).warning("Failed to clear old ChromaDB chunks on reprocess for doc %s: %s", doc_id, exc)
+
+        logging.getLogger(__name__).warning(
+            "Failed to clear old ChromaDB chunks on reprocess for doc %s: %s",
+            doc_id,
+            exc,
+        )
 
     # 2. Set status to processing and re-run ingest synchronously
     doc.status = "processing"
@@ -181,10 +199,10 @@ async def reprocess_document(
     await db.refresh(doc)
 
     from app.agents.ingest_agent import run_ingest
+
     await run_ingest(doc_id, db)
     await db.refresh(doc)
     return doc
-
 
 
 @router.get("/conflicts")
@@ -253,7 +271,6 @@ async def list_chat_logs(
             )
         )
     return output
-
 
 
 @router.get("/review-queue", response_model=list[ReviewQueueItemResponse])
@@ -370,6 +387,7 @@ async def get_system_health(
             db_size_bytes = int(res.scalar() or 0)
         else:
             import os
+
             db_path = "./test_ek.db"
             if os.path.exists(db_path):
                 db_size_bytes = os.path.getsize(db_path)
@@ -378,13 +396,18 @@ async def get_system_health(
     except Exception:
         db_size_bytes = 1048576
 
-    db_size = f"{db_size_bytes / (1024 * 1024):.2f} MB" if db_size_bytes >= 1024 * 1024 else f"{db_size_bytes / 1024:.1f} KB"
+    db_size = (
+        f"{db_size_bytes / (1024 * 1024):.2f} MB"
+        if db_size_bytes >= 1024 * 1024
+        else f"{db_size_bytes / 1024:.1f} KB"
+    )
 
     # 2. ChromaDB stats
     chroma_collection_count = 0
     chroma_total_chunks = 0
     try:
         from app.agents.ingest_agent import get_chroma_client
+
         client = get_chroma_client()
         colls = client.list_collections()
         chroma_collection_count = len(colls)
@@ -404,6 +427,7 @@ async def get_system_health(
             redis_status = "connected"
         else:
             import redis.asyncio as aioredis
+
             r = aioredis.from_url(settings.REDIS_URL, socket_connect_timeout=1)
             await r.ping()
             await r.aclose()
@@ -414,6 +438,7 @@ async def get_system_health(
     # 4. Uptime & Error Count
     uptime_seconds = round(time.time() - START_TIME, 1)
     from app.agents import supervisor
+
     error_count = getattr(supervisor, "SESSION_ERROR_COUNT", 0)
 
     return SystemHealthResponse(
@@ -425,5 +450,3 @@ async def get_system_health(
         uptime_seconds=uptime_seconds,
         error_count=error_count,
     )
-
-

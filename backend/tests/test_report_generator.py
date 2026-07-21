@@ -91,4 +91,3 @@ async def test_report_generator_integration(
     assert res_down.status_code == 200
     assert "application/pdf" in res_down.headers.get("content-type", "")
     assert res_down.content.startswith(b"%PDF")
-

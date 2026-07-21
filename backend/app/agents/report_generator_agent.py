@@ -55,15 +55,10 @@ async def generate_weekly_report(db: AsyncSession) -> dict[str, Any]:
 
     total_queries = len(logs)
     valid_scores = [l.confidence_score for l in logs if l.confidence_score is not None]
-    avg_confidence = (
-        round(sum(valid_scores) / len(valid_scores), 1)
-        if valid_scores
-        else 100.0
-    )
+    avg_confidence = round(sum(valid_scores) / len(valid_scores), 1) if valid_scores else 100.0
     low_confidence_count = sum(
         1 for l in logs if l.confidence_score is not None and l.confidence_score < 50.0
     )
-
 
     # Extract sample query topics
     recent_queries = [l.query for l in logs[:15]]

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, FormEvent } from "react";
 import Link from "next/link";
+import { getToken, decodeToken, clearToken } from "@/lib/auth";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface Message {
@@ -39,6 +40,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 // ── Main Chat Page ────────────────────────────────────────────────────────────
 export default function ChatPage() {
+  const [userRole, setUserRole] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
@@ -53,6 +55,14 @@ export default function ChatPage() {
   const [isRecording, setIsRecording] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const token = getToken();
+    if (token) {
+      const payload = decodeToken(token);
+      if (payload?.role) setUserRole(payload.role);
+    }
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -83,13 +93,18 @@ export default function ChatPage() {
 
         setLoading(true);
         try {
+          const token = getToken();
+          const voiceHeaders: Record<string, string> = {};
+          if (token) voiceHeaders["Authorization"] = `Bearer ${token}`;
+
           const res = await fetch(`${API_URL}/api/voice/transcribe`, {
             method: "POST",
+            headers: voiceHeaders,
             body: formData,
           });
           if (!res.ok) {
             const errText = await res.text();
-            throw new Error(`Voice transcription failed: ${errText}`);
+            throw new Error(`Voice transcription failed (${res.status}): ${errText}`);
           }
           const data = await res.json();
           const userMsg: Message = {
@@ -133,6 +148,22 @@ export default function ChatPage() {
     const query = input.trim();
     if (!query || loading) return;
 
+    const token = getToken();
+    if (!token) {
+      setError("Not logged in. Please click 'Log In' in the top header to authenticate.");
+      setMessages((prev) => [
+        ...prev,
+        { role: "user", content: query, timestamp: new Date() },
+        {
+          role: "assistant",
+          content: "⚠️ **Not Authenticated**: Please [Log In](/login) first. You can use `admin@example.com` / `admin123` or any seeded demo user.",
+          timestamp: new Date(),
+        },
+      ]);
+      setInput("");
+      return;
+    }
+
     const userMsg: Message = { role: "user", content: query, timestamp: new Date() };
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
@@ -140,14 +171,22 @@ export default function ChatPage() {
     setError(null);
 
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+
       const res = await fetch(`${API_URL}/api/chat`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ query }),
       });
 
       if (!res.ok) {
         const errText = await res.text();
+        if (res.status === 401) {
+          throw new Error("401 Session Expired or Invalid Token. Please log in again at /login.");
+        }
         throw new Error(`API error ${res.status}: ${errText}`);
       }
 
@@ -202,6 +241,30 @@ export default function ChatPage() {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               LangGraph Active
             </span>
+            {userRole ? (
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700">
+                  {userRole}
+                </span>
+                <button
+                  onClick={() => {
+                    clearToken();
+                    setUserRole(null);
+                    window.location.href = "/login";
+                  }}
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                >
+                  Log Out
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition shadow-sm"
+              >
+                Log In
+              </Link>
+            )}
             <Link
               href="/admin/documents"
               className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition shadow-sm"

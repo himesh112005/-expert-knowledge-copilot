@@ -245,14 +245,18 @@ async def run_ingest(
         chunks_indexed = len(chunk_ids)
         # 5b. Update Knowledge Graph for this document
         try:
-            from app.agents.knowledge_graph_agent import update_knowledge_graph_from_chunks
+            from app.agents.knowledge_graph_agent import (
+                update_knowledge_graph_from_chunks,
+            )
 
             update_knowledge_graph_from_chunks(chunk_texts, category=category)
         except Exception as kg_exc:
             logger.warning("Knowledge Graph update failed for document %d: %s", document_id, kg_exc)
 
         # 6. Invalidate BM25 cache for this collection so next query rebuilds
-        from app.agents.query_agent import invalidate_bm25_cache  # avoid circular at module level
+        from app.agents.query_agent import (
+            invalidate_bm25_cache,
+        )  # avoid circular at module level
 
         invalidate_bm25_cache(coll_name)
 

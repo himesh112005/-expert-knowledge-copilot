@@ -36,7 +36,8 @@ async def test_feedback_and_review_queue_flow(
     # ── 2. Submit thumbs-down feedback ───────────────────────────────────────
     # Endpoint accepts: POST /api/chat/{chat_log_id}/feedback
     resp = await client.post(
-        f"/api/chat/{log.id}/feedback", json={"thumbs_up_down": False, "note": "Too high!"}
+        f"/api/chat/{log.id}/feedback",
+        json={"thumbs_up_down": False, "note": "Too high!"},
     )
     assert resp.status_code == 201
 

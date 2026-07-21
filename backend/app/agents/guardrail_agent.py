@@ -175,7 +175,7 @@ async def run_guardrail(
     return {
         "final_answer": final_answer,
         "verdicts": verdicts,
-        "confidence": round(adjusted_confidence, 1) if adjusted_confidence is not None else None,
+        "confidence": (round(adjusted_confidence, 1) if adjusted_confidence is not None else None),
         "warning": warning,
     }
 

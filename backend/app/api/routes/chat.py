@@ -16,7 +16,12 @@ from app.core.security import get_current_user
 from app.models.chat_log import ChatLog
 from app.models.feedback import Feedback
 from app.models.user import User
-from app.schemas.chat import ChatRequest, ChatResponse, FeedbackRequest, FeedbackSubmitRequest
+from app.schemas.chat import (
+    ChatRequest,
+    ChatResponse,
+    FeedbackRequest,
+    FeedbackSubmitRequest,
+)
 
 router = APIRouter()
 
@@ -83,7 +88,6 @@ async def chat(
         trend_direction=result.trend_direction,
         forecast_values=result.forecast_values,
     )
-
 
 
 @router.post("/feedback", status_code=status.HTTP_201_CREATED)

@@ -23,7 +23,6 @@ async def test_checklist_generator_integration(db_session):
         def __call__(self, input):
             return [[0.0] * 384 for _ in input]
 
-
     collection = client.get_or_create_collection(
         "cat_general", embedding_function=FakeChromaEmbeddingFunction()
     )
@@ -32,7 +31,14 @@ async def test_checklist_generator_integration(db_session):
         documents=[
             "RCA: GT-4500 rotor unbalance. Cause: debris build-up. Fix: Clean rotor blades."
         ],
-        metadatas=[{"doc_id": 999, "filename": "rca_guide.txt", "page": 1, "category": "general"}],
+        metadatas=[
+            {
+                "doc_id": 999,
+                "filename": "rca_guide.txt",
+                "page": 1,
+                "category": "general",
+            }
+        ],
     )
 
     # ── 2. Mock Groq responses ──────────────────────────────────────────────

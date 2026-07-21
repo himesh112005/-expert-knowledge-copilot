@@ -245,7 +245,7 @@ def _wrap_with_structured_log(agent_name: str, node_fn):
         start_t = time.perf_counter()
         try:
             res = await node_fn(state)
-        except Exception as e:
+        except Exception:
             SESSION_ERROR_COUNT += 1
             raise
 
@@ -262,7 +262,9 @@ def _wrap_with_structured_log(agent_name: str, node_fn):
         }
         sys.stdout.write(json.dumps(log_entry) + "\n")
         sys.stdout.flush()
-        latencies = list(state.get("agent_latencies", [])) + [{"agent": agent_name, "latency_ms": latency_ms}]
+        latencies = list(state.get("agent_latencies", [])) + [
+            {"agent": agent_name, "latency_ms": latency_ms}
+        ]
         res["agent_latencies"] = latencies
         return res
 
@@ -274,26 +276,31 @@ def _build_graph() -> StateGraph:
 
     # Register nodes with structured JSON logging wrapper
     workflow.add_node(
-        "intent_classifier", _wrap_with_structured_log("intent_classifier", intent_classifier_node)
+        "intent_classifier",
+        _wrap_with_structured_log("intent_classifier", intent_classifier_node),
     )
     workflow.add_node("query_lookup", _wrap_with_structured_log("query_lookup", query_lookup_node))
     workflow.add_node("rca_agent", _wrap_with_structured_log("rca_agent", rca_agent_node))
     workflow.add_node("trend_agent", _wrap_with_structured_log("trend_agent", trend_agent_node))
     workflow.add_node(
-        "not_implemented", _wrap_with_structured_log("not_implemented", not_implemented_node)
+        "not_implemented",
+        _wrap_with_structured_log("not_implemented", not_implemented_node),
     )
     workflow.add_node(
-        "knowledge_graph", _wrap_with_structured_log("knowledge_graph", knowledge_graph_node)
+        "knowledge_graph",
+        _wrap_with_structured_log("knowledge_graph", knowledge_graph_node),
     )
     workflow.add_node(
         "checklist_generator",
         _wrap_with_structured_log("checklist_generator", checklist_generator_node),
     )
     workflow.add_node(
-        "compliance_agent", _wrap_with_structured_log("compliance_agent", compliance_agent_node)
+        "compliance_agent",
+        _wrap_with_structured_log("compliance_agent", compliance_agent_node),
     )
     workflow.add_node(
-        "conflict_detector", _wrap_with_structured_log("conflict_detector", conflict_detector_node)
+        "conflict_detector",
+        _wrap_with_structured_log("conflict_detector", conflict_detector_node),
     )
     workflow.add_node("guardrail", _wrap_with_structured_log("guardrail", guardrail_node))
 
@@ -425,7 +432,6 @@ async def run_supervisor(query: str, db: Optional[AsyncSession] = None) -> Super
     )
 
 
-
 # ── LangGraph node shim (for direct graph wiring in tests) ───────────────────
 
 
@@ -439,4 +445,3 @@ def supervisor_node(state: dict) -> dict:
     state["agent_latencies"] = result.agent_latencies
     state["confidence_score"] = result.confidence
     return state
-

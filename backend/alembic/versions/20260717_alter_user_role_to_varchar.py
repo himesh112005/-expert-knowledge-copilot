@@ -26,7 +26,7 @@ def upgrade() -> None:
         existing_type=sa.Enum("admin", "engineer", "viewer", name="user_role"),
         postgresql_using="role::VARCHAR",
         nullable=False,
-        server_default="technician"
+        server_default="technician",
     )
     # Drop enum type if it exists
     op.execute("DROP TYPE IF EXISTS user_role;")

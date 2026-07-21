@@ -25,7 +25,10 @@ async def test_compliance_agent_integration(db_session):
     """
     # ── 1. Create a dummy document in DB ────────────────────────────────────
     doc = Document(
-        filename="compressor_sop.txt", status="pending", category="specs", file_path="sop_dummy.txt"
+        filename="compressor_sop.txt",
+        status="pending",
+        category="specs",
+        file_path="sop_dummy.txt",
     )
     db_session.add(doc)
     await db_session.commit()
@@ -41,7 +44,6 @@ async def test_compliance_agent_integration(db_session):
         def __call__(self, input):
             return [[0.0] * 384 for _ in input]
 
-
     collection = client.get_or_create_collection(
         "cat_specs", embedding_function=FakeChromaEmbeddingFunction()
     )
@@ -52,7 +54,12 @@ async def test_compliance_agent_integration(db_session):
             "Inspect and apply grease to O-ring lubrication seals. Finally, check torque specs."
         ],
         metadatas=[
-            {"doc_id": doc.id, "filename": "compressor_sop.txt", "page": 1, "category": "specs"}
+            {
+                "doc_id": doc.id,
+                "filename": "compressor_sop.txt",
+                "page": 1,
+                "category": "specs",
+            }
         ],
     )
 

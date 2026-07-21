@@ -4,6 +4,7 @@ import json
 
 BASE_URL = "http://localhost:8000"
 
+
 async def test_demo():
     async with httpx.AsyncClient(timeout=60.0) as client:
         print("=== 1. Testing Login with All 4 Seeded Accounts ===")
@@ -15,18 +16,25 @@ async def test_demo():
         ]
         tokens = {}
         for email, pwd, expected_role in users:
-            r = await client.post(f"{BASE_URL}/api/auth/token", data={"username": email, "password": pwd})
+            r = await client.post(
+                f"{BASE_URL}/api/auth/token", data={"username": email, "password": pwd}
+            )
             assert r.status_code == 200, f"Login failed for {email}: {r.text}"
             data = r.json()
             tokens[email] = data["access_token"]
             from jose import jwt
-            payload = jwt.decode(data["access_token"], "super_secret_jwt_key_123", algorithms=["HS256"])
+
+            payload = jwt.decode(
+                data["access_token"], "super_secret_jwt_key_123", algorithms=["HS256"]
+            )
             print(f"  [PASS] {email} -> Token acquired, role verified as '{payload['role']}'")
 
         print("\n=== 2. Testing Swagger UI (/docs) ===")
         r_docs = await client.get(f"{BASE_URL}/docs")
         assert r_docs.status_code == 200, f"/docs returned {r_docs.status_code}"
-        print(f"  [PASS] /docs responded with HTTP {r_docs.status_code} ({len(r_docs.text)} bytes of HTML/Swagger)")
+        print(
+            f"  [PASS] /docs responded with HTTP {r_docs.status_code} ({len(r_docs.text)} bytes of HTML/Swagger)"
+        )
 
         # We will use Plant Manager token for technical investigation (Act I & II & III)
         headers_manager = {"Authorization": f"Bearer {tokens['manager@example.com']}"}
@@ -85,13 +93,20 @@ async def test_demo():
 
         print("\n=== 8. Act IV - Step 6: Technician Role Restriction Demo ===")
         r_tech_dash = await client.get(f"{BASE_URL}/api/admin/system-health", headers=headers_tech)
-        print(f"  Technician trying to get /api/admin/system-health -> Status: {r_tech_dash.status_code} (Expected: 403)")
+        print(
+            f"  Technician trying to get /api/admin/system-health -> Status: {r_tech_dash.status_code} (Expected: 403)"
+        )
         print(f"  Response details: {r_tech_dash.text}")
 
         print("\n=== 9. Act IV - Step 7: Admin Full Control & Live System Telemetry ===")
-        r_admin_dash = await client.get(f"{BASE_URL}/api/admin/system-health", headers=headers_admin)
-        print(f"  Admin requesting /api/admin/system-health -> Status: {r_admin_dash.status_code} (Expected: 200)")
+        r_admin_dash = await client.get(
+            f"{BASE_URL}/api/admin/system-health", headers=headers_admin
+        )
+        print(
+            f"  Admin requesting /api/admin/system-health -> Status: {r_admin_dash.status_code} (Expected: 200)"
+        )
         print(f"  Response: {json.dumps(r_admin_dash.json(), indent=2)}")
+
 
 if __name__ == "__main__":
     asyncio.run(test_demo())

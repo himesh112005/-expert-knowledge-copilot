@@ -82,4 +82,3 @@ class ReviewQueueItemResponse(BaseModel):
     feedback: Optional[FeedbackResponse] = None
 
     model_config = {"from_attributes": True}
-

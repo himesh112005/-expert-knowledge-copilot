@@ -6,7 +6,15 @@ import json
 from datetime import datetime, timezone
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, Text, TypeDecorator
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    Text,
+    TypeDecorator,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -75,7 +83,6 @@ class ChatLog(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
     )
-
 
     # Relationships
     user: Mapped["User"] = relationship("User", back_populates="chat_logs")  # noqa: F821

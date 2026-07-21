@@ -80,7 +80,9 @@ async def test_rca_response_contains_all_four_section_headers():
         patch.object(rca_agent, "run_query", new=AsyncMock(return_value=SAMPLE_QUERY_RESULT)),
         patch.object(rca_agent, "_call_groq_rca", return_value=_STRUCTURED_RCA),
         patch.object(
-            rca_agent, "_get_historical_entries", new=AsyncMock(return_value="(No prior records)")
+            rca_agent,
+            "_get_historical_entries",
+            new=AsyncMock(return_value="(No prior records)"),
         ),
     ):
         result = await rca_agent.run_rca(query=SAMPLE_RCA_QUERY)

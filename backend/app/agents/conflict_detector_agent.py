@@ -102,7 +102,8 @@ async def run_conflict_detector(
     filenames = {c.get("filename") for c in retrieved_chunks if c.get("filename")}
     if len(filenames) < 2:
         logger.debug(
-            "ConflictDetector: only %d source files retrieved — skipping check.", len(filenames)
+            "ConflictDetector: only %d source files retrieved — skipping check.",
+            len(filenames),
         )
         return {
             "draft_answer": draft_answer,

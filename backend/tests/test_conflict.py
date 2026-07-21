@@ -39,7 +39,6 @@ async def test_conflict_detector_agent_integration(db_session):
         def __call__(self, input):
             return [[0.0] * 384 for _ in input]
 
-
     # Manually index chunks with doc_ids into our mock Chroma EphemeralClient
     collection = client.get_or_create_collection(
         "cat_specs", embedding_function=FakeChromaEmbeddingFunction()

@@ -59,7 +59,9 @@ Analyze and identify covered vs missing steps in JSON."""
 def _load_checklist(category: str) -> list[str]:
     """Load required steps for the given category from seed JSON."""
     file_path = os.path.join(
-        os.path.dirname(os.path.dirname(__file__)), "data", "compliance_checklist_turbine.json"
+        os.path.dirname(os.path.dirname(__file__)),
+        "data",
+        "compliance_checklist_turbine.json",
     )
     if not os.path.exists(file_path):
         logger.warning("ComplianceAgent: seed checklist file not found at %s", file_path)
@@ -155,7 +157,10 @@ async def run_compliance_check(
             )
             db.add(flag)
             await db.commit()
-            logger.info("ComplianceAgent: logged compliance gap flag for document IDs %s", doc_ids)
+            logger.info(
+                "ComplianceAgent: logged compliance gap flag for document IDs %s",
+                doc_ids,
+            )
         except Exception as exc:
             logger.error("ComplianceAgent: failed to save ConflictFlag to DB (%s)", exc)
 
