@@ -18,7 +18,6 @@ class AdminDashboardSummaryResponse(BaseModel):
     uptime_seconds: float
 
 
-
 class SystemHealthResponse(BaseModel):
     db_size: str
     db_size_bytes: int
@@ -27,5 +26,3 @@ class SystemHealthResponse(BaseModel):
     redis_status: str
     uptime_seconds: float
     error_count: int
-
-

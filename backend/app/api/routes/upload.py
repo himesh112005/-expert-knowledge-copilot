@@ -32,7 +32,6 @@ async def upload_document(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_admin),
 ):
-
     """
     Upload a document (PDF/DOCX/TXT/CSV).
 
@@ -51,6 +50,7 @@ async def upload_document(
 
     content = await file.read()
     import hashlib
+
     content_hash = hashlib.sha256(content).hexdigest()
 
     filename = file.filename or "unknown"
@@ -83,7 +83,12 @@ async def upload_document(
                 invalidate_bm25_cache(_collection_name(existing_doc.category))
         except Exception as exc:
             import logging
-            logging.getLogger(__name__).warning("Failed to clear old ChromaDB chunks on replace for doc %s: %s", existing_doc.id, exc)
+
+            logging.getLogger(__name__).warning(
+                "Failed to clear old ChromaDB chunks on replace for doc %s: %s",
+                existing_doc.id,
+                exc,
+            )
 
         os.makedirs(UPLOAD_DIR, exist_ok=True)
         timestamp = int(datetime.now(timezone.utc).timestamp())
@@ -92,7 +97,11 @@ async def upload_document(
         with open(dest, "wb") as fh:
             fh.write(content)
 
-        if existing_doc.file_path and os.path.exists(existing_doc.file_path) and existing_doc.file_path != dest:
+        if (
+            existing_doc.file_path
+            and os.path.exists(existing_doc.file_path)
+            and existing_doc.file_path != dest
+        ):
             try:
                 os.remove(existing_doc.file_path)
             except OSError:
@@ -132,7 +141,6 @@ async def upload_document(
     ingest_document_task.delay(doc.id)
 
     return doc
-
 
 
 @router.get("/{doc_id}", response_model=DocumentResponse)

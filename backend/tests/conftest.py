@@ -97,7 +97,6 @@ async def db_engine():
         pass
 
 
-
 @pytest_asyncio.fixture(scope="session")
 async def test_user(db_engine):
     """Create and persist a test user for the whole session."""

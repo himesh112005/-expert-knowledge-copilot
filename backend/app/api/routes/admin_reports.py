@@ -55,7 +55,6 @@ async def download_report(
     db: AsyncSession = Depends(get_db),
     admin: User = Depends(require_admin_or_manager),
 ):
-
     """Download a clean, professionally styled PDF version of the report."""
     result = await db.execute(select(Report).where(Report.id == report_id))
     report = result.scalars().first()
@@ -70,7 +69,11 @@ async def download_report(
         created_at=report.created_at,
     )
 
-    date_str = report.created_at.strftime("%Y-%m-%d") if hasattr(report.created_at, "strftime") else str(report.id)
+    date_str = (
+        report.created_at.strftime("%Y-%m-%d")
+        if hasattr(report.created_at, "strftime")
+        else str(report.id)
+    )
     filename = f"report_{date_str}_{report.id}.pdf"
 
     return Response(
@@ -78,4 +81,3 @@ async def download_report(
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
-
