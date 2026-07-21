@@ -245,7 +245,7 @@ def _wrap_with_structured_log(agent_name: str, node_fn):
         start_t = time.perf_counter()
         try:
             res = await node_fn(state)
-        except Exception as e:
+        except Exception:
             SESSION_ERROR_COUNT += 1
             raise
 
@@ -439,4 +439,3 @@ def supervisor_node(state: dict) -> dict:
     state["agent_latencies"] = result.agent_latencies
     state["confidence_score"] = result.confidence
     return state
-
