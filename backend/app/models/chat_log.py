@@ -76,7 +76,6 @@ class ChatLog(Base):
         default=lambda: datetime.now(timezone.utc),
     )
 
-
     # Relationships
     user: Mapped["User"] = relationship("User", back_populates="chat_logs")  # noqa: F821
     feedback: Mapped["Feedback"] = relationship(  # noqa: F821

@@ -41,7 +41,6 @@ async def test_compliance_agent_integration(db_session):
         def __call__(self, input):
             return [[0.0] * 384 for _ in input]
 
-
     collection = client.get_or_create_collection(
         "cat_specs", embedding_function=FakeChromaEmbeddingFunction()
     )

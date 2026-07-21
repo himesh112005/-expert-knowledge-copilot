@@ -234,13 +234,17 @@ async def test_admin_dashboard_summary(client: AsyncClient, db_session: AsyncSes
 
 
 @pytest.mark.asyncio
-async def test_agent_latencies_in_chat_and_admin(client: AsyncClient, db_session: AsyncSession, test_user):
+async def test_agent_latencies_in_chat_and_admin(
+    client: AsyncClient, db_session: AsyncSession, test_user
+):
     """
     POST /api/chat must return agent_latencies in the response and persist them,
     and GET /api/admin/chat-logs must return agent_latencies.
     """
     test_user.role = "admin"
-    resp = await client.post("/api/chat", json={"query": "What is the maintenance procedure for turbine blades?"})
+    resp = await client.post(
+        "/api/chat", json={"query": "What is the maintenance procedure for turbine blades?"}
+    )
     assert resp.status_code == 200
     data = resp.json()
     assert "agent_latencies" in data
@@ -262,10 +266,10 @@ async def test_agent_latencies_in_chat_and_admin(client: AsyncClient, db_session
     assert len(latest_log["agent_latencies"]) > 0
 
 
-
-
 @pytest.mark.asyncio
-async def test_delete_document_invalidates_bm25(client: AsyncClient, db_session: AsyncSession, test_user):
+async def test_delete_document_invalidates_bm25(
+    client: AsyncClient, db_session: AsyncSession, test_user
+):
     """
     DELETE /api/admin/documents/{id} must invalidate BM25 cache so deleted chunks do not appear in queries.
     """
@@ -291,7 +295,14 @@ async def test_delete_document_invalidates_bm25(client: AsyncClient, db_session:
         ids=[f"{doc.id}_chunk_0"],
         embeddings=[[0.1] * 384],
         documents=["Special unique token xyzzyspecialbm25 for testing deletion cache."],
-        metadatas=[{"doc_id": doc.id, "filename": "bm25_delete_test.txt", "category": "bm25_category", "page": 1}],
+        metadatas=[
+            {
+                "doc_id": doc.id,
+                "filename": "bm25_delete_test.txt",
+                "category": "bm25_category",
+                "page": 1,
+            }
+        ],
     )
 
     # Populate BM25 cache
@@ -311,7 +322,9 @@ async def test_delete_document_invalidates_bm25(client: AsyncClient, db_session:
 
 
 @pytest.mark.asyncio
-async def test_reprocess_document(client: AsyncClient, db_session: AsyncSession, test_user, tmp_path):
+async def test_reprocess_document(
+    client: AsyncClient, db_session: AsyncSession, test_user, tmp_path
+):
     """
     PATCH /api/admin/documents/{doc_id}/reprocess must clear old embeddings and re-run ingest cleanly.
     """
@@ -320,7 +333,9 @@ async def test_reprocess_document(client: AsyncClient, db_session: AsyncSession,
 
     test_user.role = "admin"
     test_file = tmp_path / "reprocess_test.txt"
-    test_file.write_text("Valve stem maintenance: check pressure and grease every 30 days.", encoding="utf-8")
+    test_file.write_text(
+        "Valve stem maintenance: check pressure and grease every 30 days.", encoding="utf-8"
+    )
 
     doc = Document(
         filename="reprocess_test.txt",
@@ -340,7 +355,14 @@ async def test_reprocess_document(client: AsyncClient, db_session: AsyncSession,
         ids=[f"{doc.id}_old_chunk"],
         embeddings=[[0.1] * 384],
         documents=["Old stale chunk before reprocess."],
-        metadatas=[{"doc_id": doc.id, "filename": "reprocess_test.txt", "category": "reprocess_cat", "page": 1}],
+        metadatas=[
+            {
+                "doc_id": doc.id,
+                "filename": "reprocess_test.txt",
+                "category": "reprocess_cat",
+                "page": 1,
+            }
+        ],
     )
 
     resp = await client.patch(f"/api/admin/documents/{doc.id}/reprocess")
@@ -350,13 +372,17 @@ async def test_reprocess_document(client: AsyncClient, db_session: AsyncSession,
 
     # Verify old chunk was removed and only new chunk(s) exist
     remaining = coll.get(include=["metadatas"])
-    doc_chunk_ids = [cid for cid, m in zip(remaining["ids"], remaining["metadatas"]) if m.get("doc_id") == doc.id]
+    doc_chunk_ids = [
+        cid for cid, m in zip(remaining["ids"], remaining["metadatas"]) if m.get("doc_id") == doc.id
+    ]
     assert f"{doc.id}_old_chunk" not in doc_chunk_ids
     assert len(doc_chunk_ids) >= 1
 
 
 @pytest.mark.asyncio
-async def test_duplicate_document_upload_warning_and_replace(client: AsyncClient, db_session: AsyncSession, test_user, tmp_path):
+async def test_duplicate_document_upload_warning_and_replace(
+    client: AsyncClient, db_session: AsyncSession, test_user, tmp_path
+):
     """
     POST /api/upload must warn with 409 if filename+category exists and replace=False,
     and replace existing record/embeddings when replace=True.
@@ -403,14 +429,18 @@ async def test_duplicate_document_upload_warning_and_replace(client: AsyncClient
 
     # Verify no duplicate rows in database
     result = await db_session.execute(
-        select(Document).where(Document.filename == "test_duplicate.txt", Document.category == "dup_category")
+        select(Document).where(
+            Document.filename == "test_duplicate.txt", Document.category == "dup_category"
+        )
     )
     all_docs = result.scalars().all()
     assert len(all_docs) == 1
 
 
 @pytest.mark.asyncio
-async def test_role_permissions_and_management(client: AsyncClient, db_session: AsyncSession, test_user):
+async def test_role_permissions_and_management(
+    client: AsyncClient, db_session: AsyncSession, test_user
+):
     """
     Verify role-based permissions:
       - technician gets 403 on /api/admin/documents and /api/admin/dashboard-summary
@@ -435,7 +465,9 @@ async def test_role_permissions_and_management(client: AsyncClient, db_session: 
 
     # 3. Test admin changing a user's role
     test_user.role = "admin"
-    resp_patch = await client.patch(f"/api/admin/users/{test_user.id}/role", json={"role": "safety_officer"})
+    resp_patch = await client.patch(
+        f"/api/admin/users/{test_user.id}/role", json={"role": "safety_officer"}
+    )
     assert resp_patch.status_code == 200
     assert resp_patch.json()["role"] == "safety_officer"
 
@@ -458,4 +490,3 @@ async def test_system_health_endpoint(client: AsyncClient, test_user):
     assert "error_count" in data
     assert isinstance(data["uptime_seconds"], float)
     assert isinstance(data["error_count"], int)
-

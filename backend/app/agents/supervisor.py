@@ -245,7 +245,7 @@ def _wrap_with_structured_log(agent_name: str, node_fn):
         start_t = time.perf_counter()
         try:
             res = await node_fn(state)
-        except Exception as e:
+        except Exception:
             SESSION_ERROR_COUNT += 1
             raise
 
@@ -262,7 +262,9 @@ def _wrap_with_structured_log(agent_name: str, node_fn):
         }
         sys.stdout.write(json.dumps(log_entry) + "\n")
         sys.stdout.flush()
-        latencies = list(state.get("agent_latencies", [])) + [{"agent": agent_name, "latency_ms": latency_ms}]
+        latencies = list(state.get("agent_latencies", [])) + [
+            {"agent": agent_name, "latency_ms": latency_ms}
+        ]
         res["agent_latencies"] = latencies
         return res
 
@@ -425,7 +427,6 @@ async def run_supervisor(query: str, db: Optional[AsyncSession] = None) -> Super
     )
 
 
-
 # ── LangGraph node shim (for direct graph wiring in tests) ───────────────────
 
 
@@ -439,4 +440,3 @@ def supervisor_node(state: dict) -> dict:
     state["agent_latencies"] = result.agent_latencies
     state["confidence_score"] = result.confidence
     return state
-

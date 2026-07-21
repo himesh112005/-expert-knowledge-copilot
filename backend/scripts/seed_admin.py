@@ -59,10 +59,11 @@ async def seed_admin():
                     u.role = role
                     await db.commit()
             else:
-                db.add(User(email=email, hashed_password=get_password_hash(admin_password), role=role))
+                db.add(
+                    User(email=email, hashed_password=get_password_hash(admin_password), role=role)
+                )
                 await db.commit()
                 print(f"Created demo user: {email} ({role})")
-
 
 
 if __name__ == "__main__":
