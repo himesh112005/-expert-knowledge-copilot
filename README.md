@@ -144,27 +144,57 @@ This single command starts:
 
 ---
 
-## Development (without Docker)
+## Clean Startup Sequence (Local 3-Terminal Run)
 
-### Backend
+Run in three separate terminal windows in this exact order:
 
-```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate   # or .venv\Scripts\activate on Windows
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+### Terminal 1 — Kill anything squatting on port 3000 (do this first):
+```powershell
+netstat -ano | findstr :3000
 ```
+Note the PID in the last column, then terminate it:
+```powershell
+taskkill /PID <that_number> /F
+```
+*(Skip this step if nothing shows up.)*
 
-### Frontend
+### Terminal 2 — Backend:
+```powershell
+cd "C:\Users\user\Downloads\industrial knowledge projet\backend"
+uvicorn app.main:app --reload --port 8001
+```
+Wait for `Application startup complete` before moving on.
 
-```bash
-cd frontend
-npm install
+### Terminal 3 — Frontend:
+```powershell
+cd "C:\Users\user\Downloads\industrial knowledge projet\frontend"
 npm run dev
 ```
+Confirm it outputs `Local: http://localhost:3000` (not `3001` — that's why we freed the port first).
 
-### Run tests
+Then open: **[http://localhost:3000](http://localhost:3000)**
 
+---
+
+## Live Demo Flow & Presentation Script
+
+1. **Log in with Admin Account**:
+   - **Email**: `admin@example.com`
+   - **Password**: `admin123`
+2. **Technical Lookup & Conflict Detection**:
+   - Ask a lookup question first (e.g., pump/valve grease specs): *"What are the grease specifications and lubrication intervals for pump assemblies?"*
+   - Demonstrates hybrid vector/BM25 citation retrieval and flags the contradiction detected between `memo_v1` and `memo_v2`.
+3. **Root Cause Analysis & Checklist Generator**:
+   - Follow with an RCA query: *"Pump #3 experienced a sudden thermal trip following a 15% pressure surge. Perform a Root Cause Analysis and generate an inspection checklist."*
+   - Demonstrates the Ishikawa 6M root cause breakdown and auto-generated actionable inspection checklist.
+4. **Admin Panel → System Health & Telemetry**:
+   - Navigate to **Admin Panel → System Health / Monitor** (`/admin/monitor` or `/admin/dashboard`) to present live database metrics, ChromaDB chunk telemetry, and broker health.
+
+---
+
+## Development & Testing
+
+### Backend Unit & Integration Tests
 ```bash
 cd backend
 pytest --tb=short

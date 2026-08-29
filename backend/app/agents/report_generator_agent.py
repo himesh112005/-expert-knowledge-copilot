@@ -95,7 +95,7 @@ async def generate_weekly_report(db: AsyncSession) -> dict[str, Any]:
     )
 
     try:
-        summary_text = await call_groq(
+        summary_text = call_groq(
             system_prompt=_REPORT_SYSTEM_PROMPT,
             user_message=prompt,
             temperature=0.3,

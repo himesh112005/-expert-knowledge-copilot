@@ -18,11 +18,12 @@ import networkx as nx
 import spacy
 from networkx.readwrite import json_graph
 
+import tempfile
 from app.core.llm import call_groq
 
 logger = logging.getLogger(__name__)
 
-GRAPH_DIR = "/tmp/ek_uploads"
+GRAPH_DIR = os.path.join(tempfile.gettempdir(), "ek_uploads")
 nlp = None
 
 

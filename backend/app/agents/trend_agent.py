@@ -12,10 +12,8 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
-
+import numpy as np
 import pandas as pd
-from prophet import Prophet
 
 from app.core.llm import call_groq
 
@@ -39,7 +37,7 @@ def _get_csv_path() -> Path:
 
 async def run_trend_agent(query: str) -> dict[str, Any]:
     """
-    Run Prophet forecast on failure history and return predictive summary and future values.
+    Run Prophet/statistical forecast on failure history and return predictive summary and future values.
     """
     csv_path = _get_csv_path()
     if not csv_path.exists():
@@ -54,34 +52,38 @@ async def run_trend_agent(query: str) -> dict[str, Any]:
 
     try:
         df = pd.read_csv(csv_path)
-        # Prophet expects columns 'ds' and 'y'
         prophet_df = pd.DataFrame({"ds": pd.to_datetime(df["date"]), "y": df["count"]})
 
-        # Ensure prebuilt cmdstan passes cmdstanpy validation
-        import prophet
+        next_4 = None
+        try:
+            from prophet import Prophet
+            import prophet
 
-        stan_model_dir = Path(prophet.__file__).parent / "stan_model"
-        if stan_model_dir.exists():
-            for d in stan_model_dir.glob("cmdstan-*"):
-                if d.is_dir():
-                    mf = d / "makefile"
-                    if not mf.exists():
-                        mf.touch()
+            stan_model_dir = Path(prophet.__file__).parent / "stan_model"
+            if stan_model_dir.exists():
+                for d in stan_model_dir.glob("cmdstan-*"):
+                    if d.is_dir():
+                        mf = d / "makefile"
+                        if not mf.exists():
+                            mf.touch()
 
-        model = Prophet(
-            yearly_seasonality=False,
-            weekly_seasonality=False,
-            daily_seasonality=False,
-        )
-        # Suppress Prophet stdout logging
-        logging.getLogger("prophet").setLevel(logging.WARNING)
-        model.fit(prophet_df)
-
-        future = model.make_future_dataframe(periods=4, freq="W")
-        forecast = model.predict(future)
-
-        # Extract last 4 forecasted values
-        next_4 = forecast.tail(4)["yhat"].round(1).tolist()
+            model = Prophet(
+                yearly_seasonality=False,
+                weekly_seasonality=False,
+                daily_seasonality=False,
+            )
+            logging.getLogger("prophet").setLevel(logging.WARNING)
+            model.fit(prophet_df)
+            future = model.make_future_dataframe(periods=4, freq="W")
+            forecast = model.predict(future)
+            next_4 = forecast.tail(4)["yhat"].round(1).tolist()
+        except (ImportError, Exception) as p_exc:
+            logger.info("Prophet not available or model failed (%s) — using linear regression fallback", p_exc)
+            y_vals = prophet_df["y"].values
+            x = np.arange(len(y_vals))
+            slope, intercept = np.polyfit(x, y_vals, 1)
+            future_x = np.arange(len(y_vals), len(y_vals) + 4)
+            next_4 = [round(float(slope * fx + intercept), 1) for fx in future_x]
 
         # Determine trend direction from historical start vs recent & forecast
         first_val = prophet_df["y"].iloc[0]
@@ -106,7 +108,7 @@ async def run_trend_agent(query: str) -> dict[str, Any]:
         )
 
         try:
-            summary = await call_groq(
+            summary = call_groq(
                 system_prompt=_TREND_SYSTEM_PROMPT,
                 user_message=prompt,
                 temperature=0.2,

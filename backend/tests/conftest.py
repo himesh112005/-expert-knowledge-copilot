@@ -60,14 +60,30 @@ class FakeEmbeddingModel:
         return np.random.rand(len(texts), 384).astype(np.float32)
 
 
+def default_mock_groq(system_prompt: str, user_message: str, max_tokens: int = 1500, temperature: float = 0.1) -> str:
+    if "intent classifier" in system_prompt.lower():
+        return "lookup"
+    if "fact-checking" in system_prompt.lower() or "supported" in system_prompt.lower():
+        return '{"verdicts": [{"sentence": "Verified.", "verdict": "SUPPORTED", "reason": "Verified."}]}'
+    if "root-cause" in system_prompt.lower() or "senior industrial maintenance" in system_prompt.lower():
+        return "## Symptom\nTest symptom.\n\n## Likely Cause(s)\nTest cause.\n\n## Supporting Evidence\n[Source: test.txt, page 1]\n\n## Recommended Fix\n1. Action step."
+    if "checklist" in system_prompt.lower():
+        return '["Step 1", "Step 2", "Step 3"]'
+    if "compliance" in system_prompt.lower():
+        return '{"covered_steps": ["Step 1"], "missing_steps": ["Step 2"], "summary": "Audit completed."}'
+    if "conflict" in system_prompt.lower() or "contradicting" in system_prompt.lower():
+        return '{"conflict_detected": false, "description": ""}'
+    return "Mock LLM response. [Source: test.txt, page 1]"
+
+
 @pytest.fixture(scope="session", autouse=True)
 def mock_embedding_model():
-    """Ensure no real embedding model is ever loaded during test suite runs."""
+    """Ensure no real embedding model or live Groq call is made during default test suite runs."""
     fake_model = FakeEmbeddingModel()
     with (
         patch("app.agents.ingest_agent.get_embedding_model", return_value=fake_model),
         patch("app.agents.query_agent._get_embedding_model", return_value=fake_model),
-        patch("app.api.routes.upload.ingest_document_task.delay"),
+        patch("app.core.llm._invoke_with_fallback", side_effect=default_mock_groq),
     ):
         yield fake_model
 
@@ -77,10 +93,24 @@ def anyio_backend():
     return "asyncio"
 
 
+from sqlalchemy import event
+
 @pytest_asyncio.fixture(scope="session")
 async def db_engine():
     """Create tables once for the whole test session."""
-    engine = create_async_engine(TEST_DB_URL, echo=False)
+    engine = create_async_engine(
+        TEST_DB_URL,
+        echo=False,
+        connect_args={"timeout": 30},
+    )
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.close()
+
     async with engine.begin() as conn:
         # SQLite-safe: drop all first to start clean
         await conn.run_sync(Base.metadata.drop_all)

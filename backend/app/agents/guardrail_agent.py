@@ -132,7 +132,7 @@ async def run_guardrail(
     )
 
     # ── Call Groq (or override in tests) ─────────────────────────────────────
-    groq_fn = _groq_callable or (lambda u: call_groq(_GUARDRAIL_SYSTEM, u, max_tokens=800))
+    groq_fn = _groq_callable or (lambda u: call_groq(_GUARDRAIL_SYSTEM, u, max_tokens=1000))
     try:
         raw_response = groq_fn(user_msg)
         parsed = parse_json_from_llm(raw_response)

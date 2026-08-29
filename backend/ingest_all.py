@@ -1,6 +1,7 @@
 import asyncio
 import os
 import hashlib
+import tempfile
 from sqlalchemy import select
 from app.core.database import AsyncSessionLocal
 from app.models.document import Document
@@ -9,7 +10,10 @@ from app.agents.ingest_agent import run_ingest
 
 
 async def main():
-    docs_dir = "/app/sample_docs"
+    docs_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "sample_docs"))
+    if not os.path.exists(docs_dir):
+        docs_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "sample_docs"))
+
     files = [
         ("valve_maintenance.docx", "maintenance"),
         ("pump_specs.pdf", "specifications"),
@@ -19,7 +23,8 @@ async def main():
         ("turbine_maintenance_guide_rev4.txt", "manuals"),
     ]
 
-    os.makedirs("/tmp/ek_uploads", exist_ok=True)
+    upload_dir = os.path.join(tempfile.gettempdir(), "ek_uploads")
+    os.makedirs(upload_dir, exist_ok=True)
 
     async with AsyncSessionLocal() as db:
         for filename, category in files:
@@ -31,7 +36,7 @@ async def main():
                 content = f.read()
             c_hash = hashlib.sha256(content).hexdigest()
 
-            dest_path = os.path.join("/tmp/ek_uploads", filename)
+            dest_path = os.path.join(upload_dir, filename)
             with open(dest_path, "wb") as f:
                 f.write(content)
 

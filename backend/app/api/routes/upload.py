@@ -1,18 +1,15 @@
-"""
-Upload router — accept document files, persist to DB, dispatch Celery ingest task.
-Auth enforced via get_current_user.
-"""
-
+import asyncio
 import os
+import tempfile
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agents.ingest_agent import ingest_document_task
+from app.agents.ingest_agent import run_ingest
 from app.api.routes.admin import require_admin
-from app.core.database import get_db
+from app.core.database import AsyncSessionLocal, get_db
 from app.core.security import get_current_user
 from app.models.document import Document
 from app.models.user import User
@@ -20,8 +17,18 @@ from app.schemas.document import DocumentResponse
 
 router = APIRouter()
 
-UPLOAD_DIR = "/tmp/ek_uploads"
+UPLOAD_DIR = os.path.join(tempfile.gettempdir(), "ek_uploads")
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".csv"}
+
+
+async def _async_ingest_worker(document_id: int):
+    """Run document ingest in background session."""
+    try:
+        async with AsyncSessionLocal() as db:
+            await run_ingest(document_id, db)
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).exception("Background ingestion failed for doc %d: %s", document_id, e)
 
 
 @router.post("", response_model=DocumentResponse, status_code=status.HTTP_201_CREATED)
@@ -114,7 +121,7 @@ async def upload_document(
         existing_doc.uploaded_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(existing_doc)
-        ingest_document_task.delay(existing_doc.id)
+        asyncio.create_task(_async_ingest_worker(existing_doc.id))
         return existing_doc
 
     os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -137,8 +144,8 @@ async def upload_document(
     await db.commit()
     await db.refresh(doc)
 
-    # Dispatch background ingest task via Celery/Redis
-    ingest_document_task.delay(doc.id)
+    # Dispatch background ingest task
+    asyncio.create_task(_async_ingest_worker(doc.id))
 
     return doc
 

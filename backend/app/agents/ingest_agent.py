@@ -60,16 +60,36 @@ def get_embedding_model() -> Any:
 _chroma_client: chromadb.ClientAPI | None = None
 
 
+_CHROMA_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "chroma_db")
+)
+
+
 def get_chroma_client() -> chromadb.ClientAPI:
-    """Return the module-level ChromaDB client (HTTP or Ephemeral for tests)."""
+    """Return the module-level ChromaDB client (HTTP or Persistent for local/tests)."""
     global _chroma_client
     if _chroma_client is None:
         if settings.TESTING:
             _chroma_client = chromadb.EphemeralClient()
+        elif settings.CHROMA_HOST == "local":
+            _chroma_client = chromadb.PersistentClient(path=_CHROMA_DIR)
         else:
-            _chroma_client = chromadb.HttpClient(
-                host=settings.CHROMA_HOST, port=settings.CHROMA_PORT
-            )
+            try:
+                import socket
+                with socket.create_connection((settings.CHROMA_HOST, int(settings.CHROMA_PORT)), timeout=1.5):
+                    pass
+                _chroma_client = chromadb.HttpClient(
+                    host=settings.CHROMA_HOST, port=settings.CHROMA_PORT
+                )
+                _chroma_client.heartbeat()
+            except Exception:
+                logger.info(
+                    "ChromaDB HTTP server unavailable at %s:%s, falling back to local PersistentClient (%s)",
+                    settings.CHROMA_HOST,
+                    settings.CHROMA_PORT,
+                    _CHROMA_DIR,
+                )
+                _chroma_client = chromadb.PersistentClient(path=_CHROMA_DIR)
     return _chroma_client
 
 

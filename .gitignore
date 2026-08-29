@@ -9,6 +9,11 @@ __pycache__/
 venv/
 env/
 *.db
+*.db-shm
+*.db-wal
+chroma_db/
+backend/chroma_db/
+backend/test_ek.db*
 mlruns/
 
 # Node

@@ -41,7 +41,7 @@ class Settings(BaseSettings):
     # ── LLM — Groq (primary, free tier) ──────────────────────────────────────
     # Sign up at https://console.groq.com for a free API key.
     GROQ_API_KEY: str = ""
-    GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_MODEL: str = "qwen/qwen3.8-27b"
 
     # ── LLM — Ollama (local fallback — DISABLED in Phase 2) ──────────────────
     # Ollama fallback is disabled due to RAM constraints on the dev machine.

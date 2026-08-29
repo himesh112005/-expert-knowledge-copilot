@@ -165,26 +165,13 @@ def _call_groq_with_retry(context: str, query: str) -> str:
     # Requires Ollama server running locally with llama3.1:8b pulled.
     # See README "Known Limitations" for why this is disabled in Phase 2.
     """
-    if not settings.GROQ_API_KEY:
-        raise RuntimeError(
-            "GROQ_API_KEY is not set. Please add it to your .env file. "
-            "Get a free key at https://console.groq.com"
-        )
-
-    llm = ChatGroq(
-        api_key=settings.GROQ_API_KEY,
-        model_name=settings.GROQ_MODEL,
-        temperature=0.1,
+    from app.core.llm import call_groq
+    return call_groq(
+        system_prompt=_RAG_SYSTEM_PROMPT.format(context=context),
+        user_message=query,
         max_tokens=1500,
-        timeout=30,
+        temperature=0.1,
     )
-
-    messages = [
-        SystemMessage(content=_RAG_SYSTEM_PROMPT.format(context=context)),
-        HumanMessage(content=query),
-    ]
-    response = llm.invoke(messages)
-    return str(response.content)
 
 
 # ── Context builder ───────────────────────────────────────────────────────────

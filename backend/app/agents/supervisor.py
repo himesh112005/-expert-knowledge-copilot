@@ -99,25 +99,32 @@ _VALID_INTENTS = {"lookup", "rca", "trend", "compliance", "relationship"}
 def _classify_intent(query: str) -> str:
     """
     Call Groq with a strict classification prompt.
-    Parses the response defensively: strips whitespace, lowercases, falls back
-    to 'lookup' if the output is not one of the four valid labels.
+    Parses the response defensively: strips whitespace, lowercases, searches for valid labels,
+    and falls back to 'lookup' or heuristic if not matched.
     """
     try:
         raw = call_groq(
             system_prompt=_INTENT_SYSTEM,
             user_message=f"Query: {query}",
-            max_tokens=10,
+            max_tokens=60,
             temperature=0.0,
         )
-        intent = raw.strip().lower().split()[0] if raw.strip() else "lookup"
-        intent = intent.strip(".,!?;:")
-        if intent not in _VALID_INTENTS:
-            logger.warning(
-                "Intent classifier returned unknown label '%s' — falling back to 'lookup'",
-                intent,
-            )
-            intent = "lookup"
-        return intent
+        cleaned = raw.strip().lower()
+        # Direct word match
+        first_word = cleaned.split()[0].strip(".,!?;:\"'`") if cleaned else "lookup"
+        if first_word in _VALID_INTENTS:
+            return first_word
+
+        # Search for valid intents in full response
+        for label in ["relationship", "compliance", "trend", "rca", "lookup"]:
+            if re.search(rf"\b{label}\b", cleaned):
+                return label
+
+        logger.warning(
+            "Intent classifier returned unknown label '%s' — falling back to 'lookup'",
+            cleaned,
+        )
+        return "lookup"
     except Exception as exc:
         logger.error("Intent classification failed (%s) — using heuristic fallback", exc)
         q_lower = query.lower()
@@ -127,6 +134,8 @@ def _classify_intent(query: str) -> str:
             return "rca"
         if any(w in q_lower for w in ["compli", "sop", "missing step", "audit"]):
             return "compliance"
+        if any(w in q_lower for w in ["relationship", "associated with", "pathway", "map out"]):
+            return "relationship"
         return "lookup"
 
 
@@ -260,8 +269,11 @@ def _wrap_with_structured_log(agent_name: str, node_fn):
             "confidence": conf,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
-        sys.stdout.write(json.dumps(log_entry) + "\n")
-        sys.stdout.flush()
+        try:
+            sys.stdout.write(json.dumps(log_entry, ensure_ascii=True) + "\n")
+            sys.stdout.flush()
+        except Exception:
+            pass
         latencies = list(state.get("agent_latencies", [])) + [
             {"agent": agent_name, "latency_ms": latency_ms}
         ]

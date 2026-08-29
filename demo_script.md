@@ -6,11 +6,28 @@ This scripted walkthrough is designed for live demonstrations and evaluations of
 
 ## Demo Setup & Prerequisites
 
-1. Ensure the stack is running: `docker compose up -d`
-2. Verify all services are healthy via `docker compose ps` and `curl http://localhost:8000/health`.
-3. Open the web interface at `http://localhost:3000` (or your hosted Vercel URL).
-4. For the initial technical investigation, log in using the Plant Manager account:
-   - **Email**: `manager@example.com`
+### Clean 3-Terminal Startup Sequence
+1. **Terminal 1 — Free Port 3000**:
+   ```powershell
+   netstat -ano | findstr :3000
+   taskkill /PID <that_number> /F
+   ```
+   *(Skip if port 3000 is already free).*
+2. **Terminal 2 — Backend**:
+   ```powershell
+   cd "C:\Users\user\Downloads\industrial knowledge projet\backend"
+   uvicorn app.main:app --reload --port 8001
+   ```
+   *Wait for `Application startup complete` before moving on.*
+3. **Terminal 3 — Frontend**:
+   ```powershell
+   cd "C:\Users\user\Downloads\industrial knowledge projet\frontend"
+   npm run dev
+   ```
+   *Confirm it says `Local: http://localhost:3000` (not 3001).*
+4. Open the web interface at **[http://localhost:3000](http://localhost:3000)**.
+5. Log in with the pre-seeded admin account:
+   - **Email**: `admin@example.com`
    - **Password**: `admin123`
 
 ---

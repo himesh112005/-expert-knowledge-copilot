@@ -21,7 +21,6 @@ async def test_voice_transcribe_endpoint(
     files = {
         "file": ("voice_query.wav", mock_audio, "audio/wav"),
     }
-
     res = await client.post(
         "/api/voice/transcribe",
         headers=auth_headers,

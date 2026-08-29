@@ -28,10 +28,50 @@ logger = logging.getLogger(__name__)
 # ── Retrying Groq call ────────────────────────────────────────────────────────
 
 
+def _invoke_with_fallback(system_prompt: str, user_message: str, max_tokens: int, temperature: float) -> str:
+    candidate_models = [
+        settings.GROQ_MODEL,
+        "qwen/qwen3.8-27b",
+        "groq/compound-mini",
+        "qwen/qwen3.6-27b",
+        "openai/gpt-oss-120b",
+    ]
+    # Remove duplicates while preserving order
+    seen = set()
+    models = [m for m in candidate_models if m and not (m in seen or seen.add(m))]
+
+    last_error = None
+    for model in models:
+        try:
+            llm = ChatGroq(
+                api_key=settings.GROQ_API_KEY,
+                model_name=model,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                timeout=15,
+                max_retries=1,
+            )
+            messages = [
+                SystemMessage(content=system_prompt),
+                HumanMessage(content=user_message),
+            ]
+            response = llm.invoke(messages)
+            content = str(response.content).strip()
+            if not content:
+                logger.warning("Groq model '%s' returned empty content. Trying next candidate...", model)
+                continue
+            return content
+        except Exception as e:
+            last_error = e
+            logger.warning("Groq model '%s' failed: %s. Trying next candidate...", model, e)
+            continue
+    raise last_error or RuntimeError("All Groq candidate models failed.")
+
+
 @retry(
     retry=retry_if_exception_type(Exception),
-    stop=stop_after_attempt(3),
-    wait=wait_exponential(multiplier=1, min=2, max=10),
+    stop=stop_after_attempt(2),
+    wait=wait_exponential(multiplier=1, min=1, max=3),
     reraise=True,
 )
 def call_groq(
@@ -52,19 +92,7 @@ def call_groq(
             "Add it to your .env file — free key at https://console.groq.com"
         )
 
-    llm = ChatGroq(
-        api_key=settings.GROQ_API_KEY,
-        model_name=settings.GROQ_MODEL,
-        temperature=temperature,
-        max_tokens=max_tokens,
-        timeout=30,
-    )
-    messages = [
-        SystemMessage(content=system_prompt),
-        HumanMessage(content=user_message),
-    ]
-    response = llm.invoke(messages)
-    return str(response.content)
+    return _invoke_with_fallback(system_prompt, user_message, max_tokens, temperature)
 
 
 # ── JSON extraction helper ────────────────────────────────────────────────────

@@ -227,23 +227,23 @@ export default function ChatPage() {
   return (
     <div className="flex flex-col h-screen bg-background">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+      <header className="border-b border-border bg-card/60 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
-            <span className="text-primary text-lg">⚙</span>
+          <div className="w-9 h-9 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+            <span className="text-white text-lg">⚙</span>
           </div>
           <div>
-            <h1 className="text-sm font-semibold text-foreground">Expert Knowledge Copilot</h1>
+            <h1 className="text-sm font-semibold text-foreground tracking-tight">Expert Knowledge Copilot</h1>
             <p className="text-xs text-muted-foreground">Multi-Agent Maintenance Intelligence Platform</p>
           </div>
           <div className="ml-auto flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               LangGraph Active
             </span>
             {userRole ? (
               <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-800 text-slate-300 border border-slate-700">
+                <span className="px-2 py-0.5 text-[11px] font-mono rounded bg-zinc-900 text-zinc-300 border border-zinc-800">
                   {userRole}
                 </span>
                 <button
@@ -252,7 +252,7 @@ export default function ChatPage() {
                     setUserRole(null);
                     window.location.href = "/login";
                   }}
-                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition"
                 >
                   Log Out
                 </button>
@@ -260,14 +260,14 @@ export default function ChatPage() {
             ) : (
               <Link
                 href="/login"
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-slate-950 transition shadow-sm"
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-zinc-200 text-black transition shadow-sm"
               >
                 Log In
               </Link>
             )}
             <Link
               href="/admin/documents"
-              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 transition shadow-sm"
+              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-200 border border-zinc-700 hover:bg-zinc-800 hover:text-white transition shadow-sm"
             >
               Admin Panel →
             </Link>
@@ -287,10 +287,10 @@ export default function ChatPage() {
       </main>
 
       {/* ── Input ──────────────────────────────────────────────────────────── */}
-      <footer className="border-t border-border bg-card/50 backdrop-blur-sm">
+      <footer className="border-t border-border bg-card/60 backdrop-blur-md">
         <div className="max-w-4xl mx-auto px-4 py-4">
           {error && (
-            <p className="text-xs text-destructive mb-2 px-1">⚠ {error}</p>
+            <p className="text-xs text-zinc-400 border border-zinc-800 bg-zinc-950 rounded-lg p-2 mb-2 px-3">⚠ {error}</p>
           )}
           <form onSubmit={sendMessage} className="flex gap-3">
             <input
@@ -299,7 +299,7 @@ export default function ChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about maintenance procedures, equipment specs, or request an RCA…"
-              className="flex-1 bg-input border border-border rounded-lg px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring transition-all"
+              className="flex-1 bg-zinc-900/90 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-foreground placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-400 transition-all"
               disabled={loading}
               autoFocus
             />
@@ -311,8 +311,8 @@ export default function ChatPage() {
               title={isRecording ? "Stop recording" : "Record voice query"}
               className={`px-4 py-3 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5 ${
                 isRecording
-                  ? "bg-rose-500 text-white animate-pulse"
-                  : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  ? "bg-white text-black animate-pulse shadow-md"
+                  : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800"
               }`}
             >
               <span>{isRecording ? "⏹" : "🎙️"}</span>
@@ -322,12 +322,12 @@ export default function ChatPage() {
               id="chat-submit-btn"
               type="submit"
               disabled={loading || !input.trim()}
-              className="px-5 py-3 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
+              className="px-5 py-3 bg-white text-black font-semibold rounded-lg text-sm hover:bg-zinc-200 disabled:opacity-30 disabled:cursor-not-allowed transition-all active:scale-95 shadow-sm"
             >
               {loading ? "Sending…" : "Send"}
             </button>
           </form>
-          <p className="text-xs text-muted-foreground mt-2 text-center">
+          <p className="text-xs text-zinc-500 mt-2 text-center">
             Multi-Agent Maintenance Platform (13 Agents: Supervisor, Guardrail, RCA, Compliance, Trend Forecast & Voice)
           </p>
         </div>
@@ -345,18 +345,18 @@ function MessageBubble({ message }: { message: Message }) {
   return (
     <div className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}>
       {!isUser && (
-        <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 mt-1">
-          <span className="text-primary text-sm">⚙</span>
+        <div className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center flex-shrink-0 mt-1">
+          <span className="text-white text-sm">⚙</span>
         </div>
       )}
       <div className={`max-w-[80%] ${isUser ? "items-end" : "items-start"} flex flex-col gap-2`}>
         {/* Guardrail Warning Banner */}
         {!isUser && message.guardrailWarning && (
-          <div className="w-full bg-amber-500/15 border border-amber-500/40 text-amber-200 rounded-lg px-3.5 py-2.5 text-xs flex items-start gap-2 shadow-sm">
+          <div className="w-full bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg px-3.5 py-2.5 text-xs flex items-start gap-2 shadow-sm">
             <span className="text-sm leading-none mt-0.5">⚠️</span>
             <div>
-              <p className="font-semibold text-amber-300">Unverified Claim Warning</p>
-              <p className="text-amber-200/90 mt-0.5">
+              <p className="font-semibold text-white">Unverified Claim Warning</p>
+              <p className="text-zinc-400 mt-0.5">
                 One or more claims in this answer could not be fully verified against source documents. Confidence score reduced.
               </p>
             </div>
@@ -367,8 +367,8 @@ function MessageBubble({ message }: { message: Message }) {
         <div
           className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
             isUser
-              ? "bg-primary text-primary-foreground rounded-tr-sm"
-              : "bg-card border border-border text-foreground rounded-tl-sm"
+              ? "bg-white text-zinc-950 font-medium rounded-tr-sm shadow-sm"
+              : "bg-zinc-900/90 border border-zinc-800 text-zinc-100 rounded-tl-sm shadow-sm"
           }`}
         >
           <p className="whitespace-pre-wrap">{message.content}</p>
@@ -377,13 +377,13 @@ function MessageBubble({ message }: { message: Message }) {
         {/* Compliance Safety Steps Status */}
         {!isUser && message.intent === "compliance" && (
           <div className="w-full space-y-2.5 mt-2">
-            {/* Missing Steps (Red Banner / List) */}
+            {/* Missing Steps */}
             {message.missingSteps && message.missingSteps.length > 0 && (
-              <div className="w-full bg-rose-500/10 border border-rose-500/35 text-rose-200 rounded-xl p-4 shadow-sm">
-                <h4 className="text-xs font-bold text-rose-400 flex items-center gap-1.5 mb-2">
-                  🚨 Missing Safety/Regulatory Steps
+              <div className="w-full bg-zinc-950 border border-zinc-800 text-zinc-200 rounded-xl p-4 shadow-sm">
+                <h4 className="text-xs font-bold text-white flex items-center gap-1.5 mb-2">
+                  🚨 Missing Safety / Regulatory Steps
                 </h4>
-                <ul className="list-disc pl-5 text-xs text-rose-200/95 space-y-1.5">
+                <ul className="list-disc pl-5 text-xs text-zinc-300 space-y-1.5">
                   {message.missingSteps.map((step, idx) => (
                     <li key={idx}>{step}</li>
                   ))}
@@ -391,13 +391,13 @@ function MessageBubble({ message }: { message: Message }) {
               </div>
             )}
 
-            {/* Covered Steps (Green List) */}
+            {/* Covered Steps */}
             {message.coveredSteps && message.coveredSteps.length > 0 && (
-              <div className="w-full bg-emerald-500/5 border border-emerald-500/20 text-emerald-300 rounded-xl p-4 shadow-sm">
-                <h4 className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5 mb-2">
-                  ✅ Compliant/Covered Steps
+              <div className="w-full bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-xl p-4 shadow-sm">
+                <h4 className="text-xs font-semibold text-white flex items-center gap-1.5 mb-2">
+                  ✓ Compliant / Covered Steps
                 </h4>
-                <ul className="list-disc pl-5 text-xs text-emerald-300/90 space-y-1.5">
+                <ul className="list-disc pl-5 text-xs text-zinc-400 space-y-1.5">
                   {message.coveredSteps.map((step, idx) => (
                     <li key={idx}>{step}</li>
                   ))}
@@ -409,11 +409,11 @@ function MessageBubble({ message }: { message: Message }) {
 
         {/* Actionable Inspection Checklist */}
         {!isUser && message.checklist && message.checklist.length > 0 && (
-          <div className="w-full bg-card border border-border rounded-xl p-4 mt-1 shadow-sm">
-            <h4 className="text-xs font-semibold text-foreground flex items-center gap-1.5 mb-2">
+          <div className="w-full bg-zinc-900/90 border border-zinc-800 rounded-xl p-4 mt-1 shadow-sm">
+            <h4 className="text-xs font-semibold text-white flex items-center gap-1.5 mb-2">
               📋 Actionable Next-Inspection Checklist
             </h4>
-            <ul className="list-disc pl-5 text-xs text-muted-foreground space-y-1.5">
+            <ul className="list-disc pl-5 text-xs text-zinc-300 space-y-1.5">
               {message.checklist.map((item, idx) => (
                 <li key={idx}>{item}</li>
               ))}
@@ -426,7 +426,7 @@ function MessageBubble({ message }: { message: Message }) {
                   navigator.clipboard.writeText(text);
                   alert("Copied to clipboard!");
                 }}
-                className="px-2.5 py-1.5 rounded bg-secondary text-secondary-foreground hover:bg-secondary/80 text-[11px] font-medium transition"
+                className="px-2.5 py-1.5 rounded bg-zinc-800 text-zinc-200 hover:bg-zinc-700 text-[11px] font-medium transition border border-zinc-700"
               >
                 Copy to Clipboard
               </button>
@@ -442,7 +442,7 @@ function MessageBubble({ message }: { message: Message }) {
                   a.click();
                   URL.revokeObjectURL(url);
                 }}
-                className="px-2.5 py-1.5 rounded bg-primary/10 text-primary hover:bg-primary/20 text-[11px] font-medium transition"
+                className="px-2.5 py-1.5 rounded bg-white text-black hover:bg-zinc-200 text-[11px] font-semibold transition shadow-sm"
               >
                 Download as text
               </button>
@@ -452,24 +452,22 @@ function MessageBubble({ message }: { message: Message }) {
 
         {/* Predictive Maintenance Forecast Card */}
         {!isUser && message.forecastValues && message.forecastValues.length > 0 && (
-          <div className="w-full bg-blue-500/5 border border-blue-500/20 text-blue-300 rounded-xl p-4 mt-1 shadow-sm">
+          <div className="w-full bg-zinc-900/90 border border-zinc-800 text-zinc-200 rounded-xl p-4 mt-1 shadow-sm">
             <div className="flex items-center justify-between mb-2">
-              <h4 className="text-xs font-semibold text-blue-400 flex items-center gap-1.5">
+              <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
                 📈 Prophet 4-Week Reliability Forecast
               </h4>
               {message.trendDirection && (
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
-                  message.trendDirection === "increasing" ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                }`}>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase bg-zinc-800 text-zinc-200 border border-zinc-700">
                   Trend: {message.trendDirection}
                 </span>
               )}
             </div>
             <div className="grid grid-cols-4 gap-2 mt-2">
               {message.forecastValues.map((val, idx) => (
-                <div key={idx} className="bg-card/50 border border-blue-500/20 rounded-lg p-2 text-center">
-                  <span className="block text-[10px] text-muted-foreground uppercase font-medium">Week +{idx + 1}</span>
-                  <span className="block text-sm font-bold text-blue-300">{val} <span className="text-[10px] font-normal">fails</span></span>
+                <div key={idx} className="bg-zinc-950 border border-zinc-800 rounded-lg p-2 text-center">
+                  <span className="block text-[10px] text-zinc-400 uppercase font-medium">Week +{idx + 1}</span>
+                  <span className="block text-sm font-bold text-white">{val} <span className="text-[10px] font-normal text-zinc-400">fails</span></span>
                 </div>
               ))}
             </div>
@@ -478,11 +476,11 @@ function MessageBubble({ message }: { message: Message }) {
 
         {/* Metadata Footer */}
         <div className="flex flex-wrap items-center gap-2 px-1">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-zinc-500">
             {message.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </span>
           {!isUser && message.intent && (
-            <span className="text-xs px-1.5 py-0.5 rounded bg-secondary text-secondary-foreground font-mono">
+            <span className="text-xs px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 font-mono">
               intent: {message.intent}
             </span>
           )}
@@ -490,17 +488,17 @@ function MessageBubble({ message }: { message: Message }) {
             <span
               className={`text-xs px-2 py-0.5 rounded-full font-semibold border ${
                 message.confidence > 80
-                  ? "bg-emerald-950/60 text-emerald-400 border-emerald-500/40"
+                  ? "bg-zinc-900 text-white border-zinc-600"
                   : message.confidence > 50
-                  ? "bg-amber-950/60 text-amber-400 border-amber-500/40"
-                  : "bg-rose-950/60 text-rose-400 border-rose-500/40"
+                  ? "bg-zinc-900 text-zinc-300 border-zinc-700"
+                  : "bg-zinc-950 text-zinc-400 border-zinc-800"
               }`}
             >
               Confidence: {Math.round(message.confidence)}%
             </span>
           )}
           {message.sources && message.sources.length > 0 && (
-            <span className="text-xs text-primary">
+            <span className="text-xs text-zinc-400">
               · {message.sources.length} source{message.sources.length > 1 ? "s" : ""}
             </span>
           )}
@@ -512,27 +510,27 @@ function MessageBubble({ message }: { message: Message }) {
             <button
               type="button"
               onClick={() => setShowTrace(!showTrace)}
-              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors px-1"
+              className="text-xs text-zinc-400 hover:text-white flex items-center gap-1.5 transition-colors px-1"
             >
               <span>{showTrace ? "▼" : "▶"}</span>
               <span>How this was answered (Agent Trace)</span>
             </button>
 
             {showTrace && (
-              <div className="mt-2 p-3 rounded-lg bg-muted/40 border border-border/60 text-xs space-y-2">
+              <div className="mt-2 p-3 rounded-lg bg-zinc-950/80 border border-zinc-800 text-xs space-y-2">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   {message.agentTrace.map((nodeName, idx) => (
                     <div key={idx} className="flex items-center gap-1.5">
-                      <span className="px-2 py-1 rounded bg-card border border-border font-mono text-primary">
+                      <span className="px-2 py-1 rounded bg-zinc-900 border border-zinc-700 font-mono text-white text-xs">
                         {nodeName}
                       </span>
                       {idx < message.agentTrace!.length - 1 && (
-                        <span className="text-muted-foreground">→</span>
+                        <span className="text-zinc-600">→</span>
                       )}
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[11px] text-zinc-500">
                   Processed via LangGraph state graph with mandatory fact-check guardrail verification.
                 </p>
               </div>
@@ -541,8 +539,8 @@ function MessageBubble({ message }: { message: Message }) {
         )}
       </div>
       {isUser && (
-        <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0 mt-1">
-          <span className="text-xs text-foreground">U</span>
+        <div className="w-8 h-8 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center flex-shrink-0 mt-1">
+          <span className="text-xs text-white font-medium">U</span>
         </div>
       )}
     </div>
@@ -552,14 +550,14 @@ function MessageBubble({ message }: { message: Message }) {
 function TypingIndicator() {
   return (
     <div className="flex gap-3 justify-start">
-      <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-        <span className="text-primary text-sm">⚙</span>
+      <div className="w-8 h-8 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center flex-shrink-0">
+        <span className="text-white text-sm">⚙</span>
       </div>
-      <div className="bg-card border border-border rounded-2xl rounded-tl-sm px-4 py-3">
+      <div className="bg-zinc-900/90 border border-zinc-800 rounded-2xl rounded-tl-sm px-4 py-3">
         <div className="flex gap-1 items-center h-5">
-          <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:-0.3s]" />
-          <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:-0.15s]" />
-          <span className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce" />
+          <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+          <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+          <span className="w-1.5 h-1.5 bg-zinc-400 rounded-full animate-bounce" />
         </div>
       </div>
     </div>
